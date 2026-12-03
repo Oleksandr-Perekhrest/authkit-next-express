@@ -54,8 +54,16 @@ export const GOOGLE_AUTH_SUCCESS = {
 export type GoogleAuthSuccess =
     (typeof GOOGLE_AUTH_SUCCESS)[keyof typeof GOOGLE_AUTH_SUCCESS];
 
+export const GITHUB_AUTH_SUCCESS = {
+    created: "github_created",
+    login: "github_login",
+} as const;
+export type GithubAuthSuccess =
+    (typeof GITHUB_AUTH_SUCCESS)[keyof typeof GITHUB_AUTH_SUCCESS];
+
 export const AUTH_TOAST_CODES = [
     ...Object.values(GOOGLE_AUTH_SUCCESS),
+    ...Object.values(GITHUB_AUTH_SUCCESS),
     ...Object.values(OAUTH_ERRORS),
 ] as const;
-export type AuthToastCode = GoogleAuthSuccess | OAuthError;
+export type AuthToastCode = GoogleAuthSuccess | GithubAuthSuccess | OAuthError;

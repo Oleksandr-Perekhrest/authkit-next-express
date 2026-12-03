@@ -91,3 +91,8 @@ POST {{host}}/auth/refresh
 # google_oauth_state and google_oauth_code_verifier
 # @no-redirect
 GET {{host}}/auth/google
+
+### GitHub sign-in
+# Must be finished in a browser — returns 302 to github.com; sets github_oauth_state cookie
+# @no-redirect
+GET {{host}}/auth/github

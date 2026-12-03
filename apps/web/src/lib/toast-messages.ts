@@ -8,6 +8,8 @@ export const toastMessages: Record<
 > = {
     google_created: { type: "success", message: "Account created with Google" },
     google_login: { type: "success", message: "Logged in with Google" },
+    github_created: { type: "success", message: "Account created with GitHub" },
+    github_login: { type: "success", message: "Logged in with GitHub" },
     [OAUTH_ERRORS.failed]: {
         type: "error",
         message: "Sign-in failed. Please try again.",
