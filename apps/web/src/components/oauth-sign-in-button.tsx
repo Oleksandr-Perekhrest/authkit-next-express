@@ -4,10 +4,30 @@
 import { useRef, useState, useEffect } from "react";
 
 // local dependencies
+import GitHubIcon from "@/components/github-icon";
 import GoogleIcon from "@/components/google-icon";
 import { WAKEUP_MESSAGE } from "@/lib/request-tracker";
 
-export default function GoogleSignInButton() {
+const providerConfig = {
+    google: {
+        href: "/api/auth/google",
+        Icon: GoogleIcon,
+        idleLabel: "Continue with Google",
+        pendingLabel: "Redirecting to Google…",
+    },
+    github: {
+        href: "/api/auth/github",
+        Icon: GitHubIcon,
+        idleLabel: "Continue with GitHub",
+        pendingLabel: "Redirecting to GitHub…",
+    },
+};
+
+export default function OAuthSignInButton({
+    provider,
+}: {
+    provider: "google" | "github";
+}) {
     const [pending, setPending] = useState(false);
     const [slow, setSlow] = useState(false);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -41,10 +61,12 @@ export default function GoogleSignInButton() {
         }, 3000);
     }
 
+    const { href, Icon, idleLabel, pendingLabel } = providerConfig[provider];
+
     return (
         <div>
             <a
-                href="/api/auth/google"
+                href={href}
                 onClick={handleClick}
                 aria-busy={pending}
                 className={`flex w-full items-center justify-center gap-2.5 rounded border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-800${pending ? " cursor-wait opacity-75" : ""}`}
@@ -71,9 +93,9 @@ export default function GoogleSignInButton() {
                         />
                     </svg>
                 ) : (
-                    <GoogleIcon />
+                    <Icon />
                 )}
-                {pending ? "Redirecting to Google…" : "Continue with Google"}
+                {pending ? pendingLabel : idleLabel}
             </a>
             {slow && (
                 <p className="mt-2 text-center text-xs text-neutral-500 dark:text-neutral-400">
