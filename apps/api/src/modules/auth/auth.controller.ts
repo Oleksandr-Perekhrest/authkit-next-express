@@ -227,7 +227,7 @@ const fetchGithubProfile = async (
     return {
         id: user.id,
         email: primary?.email ?? null,
-        name: user.name ?? user.login,
+        name: user.name?.trim() || user.login,
     };
 };
 
