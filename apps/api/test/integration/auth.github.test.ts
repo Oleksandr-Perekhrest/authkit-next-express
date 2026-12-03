@@ -5,6 +5,7 @@ import { it, expect, afterAll, describe, beforeEach } from "vitest";
 
 // local dependencies
 import { createApp } from "../../src/app";
+import { prisma } from "../../src/db/prisma";
 import { AppError } from "../../src/lib/app-error";
 import { closeDb, truncateAll } from "../helpers/db";
 import { findOrCreateOAuthUser } from "../../src/modules/auth/auth.service";
@@ -12,6 +13,15 @@ import { findOrCreateOAuthUser } from "../../src/modules/auth/auth.service";
 const app = createApp();
 
 afterAll(() => closeDb());
+
+function getCookie(
+    res: { headers: Record<string, unknown> },
+    name: string,
+): string | undefined {
+    const header = res.headers["set-cookie"] as string[] | string | undefined;
+    const all = Array.isArray(header) ? header : header ? [header] : [];
+    return all.find((c) => c.startsWith(`${name}=`));
+}
 
 describe("findOrCreateOAuthUser — provider github", () => {
     beforeEach(() => truncateAll());
@@ -27,8 +37,22 @@ describe("findOrCreateOAuthUser — provider github", () => {
         const { user, created } = await findOrCreateOAuthUser(input);
 
         expect(created).toBe(true);
-        expect(user.id).toBeTruthy();
-        expect(user.email).toBe("alice@example.com");
+
+        const dbUser = await prisma.user.findUniqueOrThrow({
+            where: { id: user.id },
+            select: { emailVerified: true },
+        });
+        expect(dbUser.emailVerified).not.toBeNull();
+
+        const accounts = await prisma.account.findMany({
+            where: { userId: user.id },
+            select: { provider: true, providerAccountId: true },
+        });
+        expect(accounts).toHaveLength(1);
+        expect(accounts[0]).toEqual({
+            provider: "github",
+            providerAccountId: "12345",
+        });
     });
 
     it("a second call with the same providerAccountId returns the same user id and created false", async () => {
@@ -98,16 +122,7 @@ describe("GET /auth/github", () => {
         const stateInUrl = url.searchParams.get("state");
         expect(stateInUrl).toBeTruthy();
 
-        const setCookieHeader = res.headers["set-cookie"] as
-            string[] | string | undefined;
-        const cookies = Array.isArray(setCookieHeader)
-            ? setCookieHeader
-            : setCookieHeader
-              ? [setCookieHeader]
-              : [];
-        const stateCookie = cookies.find((c) =>
-            c.startsWith("github_oauth_state="),
-        );
+        const stateCookie = getCookie(res, "github_oauth_state");
         expect(stateCookie).toBeTruthy();
 
         const cookieValue = stateCookie!.split(";")[0]!.split("=")[1];
@@ -130,16 +145,7 @@ describe("GET /auth/github/callback", () => {
             `/login?${new URLSearchParams({ toast: OAUTH_ERRORS.cancelled })}`,
         );
 
-        const setCookieHeader = res.headers["set-cookie"] as
-            string[] | string | undefined;
-        const cookies = Array.isArray(setCookieHeader)
-            ? setCookieHeader
-            : setCookieHeader
-              ? [setCookieHeader]
-              : [];
-        const stateCookie = cookies.find((c) =>
-            c.startsWith("github_oauth_state="),
-        );
+        const stateCookie = getCookie(res, "github_oauth_state");
         expect(stateCookie).toBeTruthy();
         expect(stateCookie!.toLowerCase()).toContain(
             "expires=thu, 01 jan 1970",
@@ -148,16 +154,7 @@ describe("GET /auth/github/callback", () => {
 
     it("redirects to /login?toast=invalid_state when code is present but state differs from cookie", async () => {
         const initRes = await request(app).get("/auth/github");
-        const setCookieHeader = initRes.headers["set-cookie"] as
-            string[] | string | undefined;
-        const cookies = Array.isArray(setCookieHeader)
-            ? setCookieHeader
-            : setCookieHeader
-              ? [setCookieHeader]
-              : [];
-        const stateCookieStr = cookies.find((c) =>
-            c.startsWith("github_oauth_state="),
-        )!;
+        const stateCookieStr = getCookie(initRes, "github_oauth_state")!;
 
         const res = await request(app)
             .get("/auth/github/callback?code=abc&state=wrong-state")
