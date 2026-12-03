@@ -37,7 +37,7 @@ export const publicUserSchema = z.object({
 export type PublicUser = z.infer<typeof publicUserSchema>;
 export type UserResponse = { user: PublicUser };
 
-export const GOOGLE_AUTH_ERRORS = {
+export const OAUTH_ERRORS = {
     failed: "failed",
     cancelled: "cancelled",
     invalid_state: "invalid_state",
@@ -45,8 +45,7 @@ export const GOOGLE_AUTH_ERRORS = {
     email_unverified: "email_unverified",
 } as const;
 
-export type GoogleAuthError =
-    (typeof GOOGLE_AUTH_ERRORS)[keyof typeof GOOGLE_AUTH_ERRORS];
+export type OAuthError = (typeof OAUTH_ERRORS)[keyof typeof OAUTH_ERRORS];
 
 export const GOOGLE_AUTH_SUCCESS = {
     created: "google_created",
@@ -57,6 +56,6 @@ export type GoogleAuthSuccess =
 
 export const AUTH_TOAST_CODES = [
     ...Object.values(GOOGLE_AUTH_SUCCESS),
-    ...Object.values(GOOGLE_AUTH_ERRORS),
+    ...Object.values(OAUTH_ERRORS),
 ] as const;
-export type AuthToastCode = GoogleAuthSuccess | GoogleAuthError;
+export type AuthToastCode = GoogleAuthSuccess | OAuthError;
