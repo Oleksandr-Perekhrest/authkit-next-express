@@ -17,8 +17,8 @@ const features = [
     },
     {
         icon: Globe,
-        title: "Google sign-in",
-        description: "One-click sign-in with your Google account.",
+        title: "Social sign-in",
+        description: "One-click sign-in with Google or GitHub.",
     },
     {
         icon: ShieldCheck,
@@ -102,7 +102,7 @@ export default function HomeHero() {
 
             <p className="max-w-2xl text-balance text-lg text-neutral-600 dark:text-neutral-400">
                 A full-stack authentication demo: email &amp; password, Google
-                sign-in and secure sessions.
+                and GitHub sign-in and secure sessions.
             </p>
 
             <div className="flex flex-col items-center gap-3">

@@ -11,6 +11,9 @@ export default defineConfig({
             GOOGLE_CLIENT_ID: "test-google-client-id",
             GOOGLE_CLIENT_SECRET: "test-google-client-secret",
             GOOGLE_REDIRECT_URI: "https://example.com/auth/google/callback",
+            GITHUB_CLIENT_ID: "test-github-client-id",
+            GITHUB_CLIENT_SECRET: "test-github-client-secret",
+            GITHUB_REDIRECT_URI: "https://example.com/auth/github/callback",
         },
     },
 });

@@ -15,7 +15,9 @@ import {
     register,
     logoutAll,
     googleSignIn,
+    githubSignIn,
     googleCallback,
+    githubCallback,
 } from "./auth.controller";
 
 export const authRouter = Router();
@@ -35,3 +37,5 @@ authRouter.post("/logout", logout);
 authRouter.post("/logout-all", requireAuth, logoutAll);
 authRouter.get("/google", googleSignIn);
 authRouter.get("/google/callback", googleCallback);
+authRouter.get("/github", githubSignIn);
+authRouter.get("/github/callback", githubCallback);

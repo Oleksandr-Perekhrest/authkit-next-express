@@ -1,6 +1,6 @@
 // outsource dependencies
 import { it, expect, describe } from "vitest";
-import { AUTH_TOAST_CODES, GOOGLE_AUTH_ERRORS } from "@authkit/shared";
+import { OAUTH_ERRORS, AUTH_TOAST_CODES } from "@authkit/shared";
 
 // local dependencies
 import { toastMessages, isAuthToastCode } from "./toast-messages";
@@ -32,8 +32,8 @@ describe("toastMessages", () => {
         }
     });
 
-    it("all GOOGLE_AUTH_ERRORS have type 'error'", () => {
-        for (const code of Object.values(GOOGLE_AUTH_ERRORS)) {
+    it("all OAUTH_ERRORS have type 'error'", () => {
+        for (const code of Object.values(OAUTH_ERRORS)) {
             expect(toastMessages[code].type).toBe("error");
         }
     });

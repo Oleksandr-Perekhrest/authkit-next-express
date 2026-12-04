@@ -15,7 +15,7 @@ import { apiFetch } from "@/lib/api-client";
 import TextField from "@/components/text-field";
 import { applyApiError } from "@/lib/form-errors";
 import { useAuth } from "@/components/auth-provider";
-import GoogleSignInButton from "@/components/google-sign-in-button";
+import OAuthSignInButton from "@/components/oauth-sign-in-button";
 
 export default function LoginForm() {
     const router = useRouter();
@@ -89,7 +89,10 @@ export default function LoginForm() {
                 <span className="text-sm text-neutral-500">or</span>
                 <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-700" />
             </div>
-            <GoogleSignInButton />
+            <div className="flex flex-col gap-2">
+                <OAuthSignInButton provider="google" />
+                <OAuthSignInButton provider="github" />
+            </div>
             <p className="text-center text-sm">
                 Don&apos;t have an account?{" "}
                 <Link href="/register" className="underline">

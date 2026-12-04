@@ -1,14 +1,14 @@
 // outsource dependencies
 import { randomUUID } from "node:crypto";
-import { GOOGLE_AUTH_ERRORS } from "@authkit/shared";
+import { OAUTH_ERRORS } from "@authkit/shared";
 import type { LoginInput, RegisterInput } from "@authkit/shared";
 
 // local dependencies
 import { prisma } from "../../db/prisma";
 import { AppError } from "../../lib/app-error";
 import { publicUserSelect } from "../users/users.service";
-import type { Prisma } from "../../generated/prisma/client";
 import { hashPassword, verifyPassword } from "../../lib/password";
+import type { Prisma, AuthProvider } from "../../generated/prisma/client";
 import {
     signAccessToken,
     hashRefreshToken,
@@ -136,25 +136,27 @@ export const deleteExpiredRefreshTokens = async (): Promise<number> => {
     return count;
 };
 
-export type GoogleClaims = {
-    sub: string;
+export type OAuthUserInput = {
+    provider: AuthProvider;
+    providerAccountId: string;
     email: string;
     name?: string;
 };
 
-export const findOrCreateGoogleUser = async ({
-    sub,
+export const findOrCreateOAuthUser = async ({
+    provider,
+    providerAccountId,
     email,
     name,
-}: GoogleClaims) => {
+}: OAuthUserInput) => {
     const normalizedEmail = email.trim().toLowerCase();
     const now = new Date();
 
     const account = await prisma.account.findUnique({
         where: {
             provider_providerAccountId: {
-                provider: "google",
-                providerAccountId: sub,
+                provider,
+                providerAccountId,
             },
         },
         select: {
@@ -181,7 +183,7 @@ export const findOrCreateGoogleUser = async ({
     if (existing) {
         throw new AppError(
             409,
-            GOOGLE_AUTH_ERRORS.account_exists,
+            OAUTH_ERRORS.account_exists,
             "An account with this email already exists",
         );
     }
@@ -194,7 +196,7 @@ export const findOrCreateGoogleUser = async ({
             name: trimmedName || null,
             emailVerified: now,
             accounts: {
-                create: { provider: "google", providerAccountId: sub },
+                create: { provider, providerAccountId },
             },
         },
         select: publicUserSelect,

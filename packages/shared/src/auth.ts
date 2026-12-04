@@ -37,7 +37,7 @@ export const publicUserSchema = z.object({
 export type PublicUser = z.infer<typeof publicUserSchema>;
 export type UserResponse = { user: PublicUser };
 
-export const GOOGLE_AUTH_ERRORS = {
+export const OAUTH_ERRORS = {
     failed: "failed",
     cancelled: "cancelled",
     invalid_state: "invalid_state",
@@ -45,8 +45,7 @@ export const GOOGLE_AUTH_ERRORS = {
     email_unverified: "email_unverified",
 } as const;
 
-export type GoogleAuthError =
-    (typeof GOOGLE_AUTH_ERRORS)[keyof typeof GOOGLE_AUTH_ERRORS];
+export type OAuthError = (typeof OAUTH_ERRORS)[keyof typeof OAUTH_ERRORS];
 
 export const GOOGLE_AUTH_SUCCESS = {
     created: "google_created",
@@ -55,8 +54,16 @@ export const GOOGLE_AUTH_SUCCESS = {
 export type GoogleAuthSuccess =
     (typeof GOOGLE_AUTH_SUCCESS)[keyof typeof GOOGLE_AUTH_SUCCESS];
 
+export const GITHUB_AUTH_SUCCESS = {
+    created: "github_created",
+    login: "github_login",
+} as const;
+export type GithubAuthSuccess =
+    (typeof GITHUB_AUTH_SUCCESS)[keyof typeof GITHUB_AUTH_SUCCESS];
+
 export const AUTH_TOAST_CODES = [
     ...Object.values(GOOGLE_AUTH_SUCCESS),
-    ...Object.values(GOOGLE_AUTH_ERRORS),
+    ...Object.values(GITHUB_AUTH_SUCCESS),
+    ...Object.values(OAUTH_ERRORS),
 ] as const;
-export type AuthToastCode = GoogleAuthSuccess | GoogleAuthError;
+export type AuthToastCode = GoogleAuthSuccess | GithubAuthSuccess | OAuthError;

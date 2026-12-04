@@ -86,6 +86,9 @@ jobs:
             -e GOOGLE_CLIENT_ID=smoke-google-client-id \
             -e GOOGLE_CLIENT_SECRET=smoke-google-client-secret \
             -e GOOGLE_REDIRECT_URI=https://smoke.example.com/auth/google/callback \
+            -e GITHUB_CLIENT_ID=smoke-github-client-id \
+            -e GITHUB_CLIENT_SECRET=smoke-github-client-secret \
+            -e GITHUB_REDIRECT_URI=https://smoke.example.com/auth/github/callback \
             authkit-api:smoke
       - name: Wait for health
         run: |
