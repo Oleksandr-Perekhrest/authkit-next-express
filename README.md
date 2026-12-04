@@ -85,7 +85,7 @@ Every successful `/auth/refresh` call atomically revokes the presented token and
 
 **Google:** Authorization Code + PKCE via `arctic`. The `state` and `code_verifier` values are stored in short-lived HttpOnly cookies and validated before the token exchange. After the exchange:
 
-- `email_verified` must be `true` — unverified Google accounts are rejected.
+- `emailVerified` is set when a user is created through either provider, and on a later sign-in if it is still `null`.
 - `aud` is checked against `GOOGLE_CLIENT_ID` and `iss` against `accounts.google.com` / `https://accounts.google.com`.
 - Lookup is by Google `sub` (stable account ID), not by email.
 
@@ -133,7 +133,7 @@ Run with `pnpm test`.
 - **Sequential files**: `fileParallelism: false` — no inter-file interference.
 - **Clean state**: each test file calls `truncateAll()` in `beforeEach` to reset all tables before every test.
 - The `authkit_test` database is created and migrated automatically on first run and kept between runs.
-- Covered areas include GitHub profile parsing (`src/lib/github.test.ts`) and GitHub sign-in integration (`test/integration/auth.github.test.ts`), covering `findOrCreateOAuthUser` with the `github` provider, the redirect flow, and state validation.
+- `test/integration/auth.github.test.ts` covers `findOrCreateOAuthUser` with the `github` provider (including the cross-provider `account_exists` case), the redirect to GitHub, and state validation in the callback.
 
 ### CI
 
@@ -157,7 +157,6 @@ The system was developed in nine stages from a working roadmap, each closed as a
 - **No email verification for password accounts**: `emailVerified` is set only on Google or GitHub sign-in; accounts registered with email/password have it `null`.
 - **Render free-plan cold starts**: the API sleeps after 15 minutes of inactivity; the first request can take up to a minute.
 - **No session management UI**: sessions are not listed or labelled by device, so a user cannot revoke a single other device. Logout-all signs out everywhere, including the current session.
--
 
 ## Local development
 
